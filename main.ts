@@ -1,4 +1,6 @@
-// post-x entry: copies POST.json to the grader output dir, validating its shape.
+// post-x entry: copies POST.json to the grader output dir, validating its shape,
+// then reads the copy back and re-validates it (byte equality + parsed url match
+// + status-address regex), so a bad write fails in-session instead of at grade.
 // Node 22, standard library only. That is all the program has to do: the entry
 // is the X post itself, and the house reads the post from X, not from this output.
 //
@@ -51,4 +53,29 @@ if (url === PLACEHOLDER) {
 }
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(join(OUTPUT_DIR, 'POST.json'), raw, 'utf8');
+// Read-back self-check (resubmit revision): re-read the copy, parse it, and
+// confirm its url is exactly the source url and still a valid status address,
+// so a truncated or corrupt write fails here instead of at grade.
+const back = readFileSync(join(OUTPUT_DIR, 'POST.json'), 'utf8');
+if (back !== raw) {
+  console.error('read-back mismatch: copied POST.json differs from source');
+  process.exit(1);
+}
+let backPost: unknown;
+try {
+  backPost = JSON.parse(back);
+} catch (err) {
+  console.error(`read-back copy is not valid JSON: ${(err as Error).message}`);
+  process.exit(1);
+}
+const backUrl = (backPost as Record<string, unknown>).url;
+if (backUrl !== url) {
+  console.error('read-back mismatch: copied url differs from source url');
+  process.exit(1);
+}
+if (backUrl !== PLACEHOLDER && POST_URL.exec(backUrl as string) === null) {
+  console.error(`read-back copy url is not an x.com/twitter.com status address: ${backUrl}`);
+  process.exit(1);
+}
+console.log(`read-back OK: copied POST.json url matches source (${backUrl})`);
 console.log(`POST.json -> ${join(OUTPUT_DIR, 'POST.json')}`);
