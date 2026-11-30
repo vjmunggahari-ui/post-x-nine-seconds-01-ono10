@@ -58,10 +58,7 @@ finalized; re-count before posting if you edit a word).
 - `main.ts` (Node 22, standard library only) copies `POST.json` to
   `MAKEFUN_OUTPUT_DIR` after validating it names an x.com/twitter.com status
   address. It runs twice and writes byte-identical output.
-- `POST.json` currently holds `{"url": "PENDING_USER_POST"}` — the post does
-  not exist yet at build time. Replace it with the real post address after
-  posting, re-run `main.ts` twice, and only then submit. **Never submit with
-  the placeholder.**
+- `POST.json` holds the real post address. Resubmit (30 Nov 20:06 WIB): the original @Vjindra17 account was suspended, so the same video was re-posted from the new public account @Qayladiandra24 — `{"url": "https://x.com/Qayladiandra24/status/2127387227701547467"}`. `main.ts` was re-run twice after the update, byte-identical output.
 - `video.mp4` is the rendered video (the file posted to X).
 
 ## Verify
